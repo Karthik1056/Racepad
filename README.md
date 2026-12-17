@@ -7,7 +7,7 @@
 [![PC Tests](https://img.shields.io/badge/PC%20Tests-pytest-10B981?style=for-the-badge&logo=python&logoColor=white)](#testing)
 [![Flutter App](https://img.shields.io/badge/Mobile-Flutter%20Android-A78BFA?style=for-the-badge&logo=flutter&logoColor=white)](#android-app-setup)
 [![Windows Companion](https://img.shields.io/badge/PC%20Companion-vJoy%20%2B%20ViGEmBus-22D3EE?style=for-the-badge&logo=windows&logoColor=white)](#pc-companion-local-setup)
-[![Release Workflow](https://img.shields.io/badge/Releases-.exe%20%2B%20.apk-F59E0B?style=for-the-badge&logo=githubactions&logoColor=white)](#building--uploading-the-windows-exe--android-apk)
+[![Release Workflow](https://img.shields.io/badge/Releases-Android%20.apk-F59E0B?style=for-the-badge&logo=githubactions&logoColor=white)](#building--releasing-the-android-apk)
 
 </div>
 
@@ -25,7 +25,7 @@
    - [In-Drive & Layout Editor Controls](#in-drive--layout-editor-controls)
    - [PC Companion Settings (GUI & Web UI)](#pc-companion-settings-gui--web-ui)
 7. [Assetto Corsa Competizione (ACC) & Telemetry Setup](#assetto-corsa-competizione-acc--telemetry-setup)
-8. [Building & Uploading the Windows `.exe` & Android `.apk`](#building--uploading-the-windows-exe--android-apk)
+8. [Building & Releasing the Android `.apk`](#building--releasing-the-android-apk)
 9. [UDP Wire Protocol Reference](#udp-wire-protocol-reference)
 10. [Testing & Troubleshooting](#testing--troubleshooting)
 
@@ -56,7 +56,7 @@ flowchart LR
 ```text
 racepad/
 ├── .github/workflows/
-│   └── release.yml                  # Auto-builds Windows .exe + Android .apk and uploads to GitHub Releases
+│   └── release.yml                  # Auto-builds Android .apk and uploads to GitHub Releases
 ├── .gitignore                       # Keeps build caches, APKs, and __pycache__ out of git
 ├── AGENTS.md                        # Repository developer & style guidelines
 ├── README.md                        # Project documentation (this file)
@@ -82,7 +82,6 @@ racepad/
     ├── web_ui.py                    # Built-in HTTP server (http://localhost:8765) with live layout mirror
     ├── acc_shortcuts.py             # Focus-gated Windows SendInput hotkey dispatcher for ACC
     ├── sim_telemetry.py             # Reads ACC shared memory (acpmf_*) & iRacing IRSDK for phone gear/RPM dash
-    ├── build_exe.bat                # One-click local PyInstaller script -> pc/dist/RacepadCompanion.exe
     ├── Install_AutoStart.bat        # Installs silent background auto-start into Windows Startup
     ├── Racepad_Background.vbs       # Launches `pythonw.exe app.py --web` silently with no console window
     ├── requirements.txt             # Python dependencies
@@ -174,7 +173,7 @@ flutter build apk --release   # Build release APK at mobile/build/app/outputs/fl
 
 ### Connect Phone to PC
 
-1. Start the PC Companion (`python app.py`, `python app.py --web`, or `RacepadCompanion.exe`).
+1. Start the PC Companion (`python app.py` or `python app.py --web`).
 2. Ensure your phone and PC are on the **same Wi-Fi network** or connected via **USB Tethering**.
 3. Open **Racepad** on Android → tap **SETUP** → under **1. PC Connection & Controller Mode**, either:
    - Tap **QR** and scan the QR code shown on the PC Companion / `http://localhost:8765`, **or**
@@ -314,18 +313,19 @@ Quick-apply chips configure steering angle and curve together:
 
 ---
 
-## Building & Uploading the Windows `.exe` & Android `.apk`
+## Building & Releasing the Android `.apk`
 
-> **Why binaries aren't committed into git:** Android APKs (~170 MB) exceed GitHub's 100 MB per-file git limit, and build artifacts belong in **GitHub Releases**. This repo includes both a local `.exe` builder and a GitHub Actions workflow that builds and uploads both `.exe` and `.apk` automatically.
+> **Why APKs aren't committed directly into git:** Android APKs (~170 MB) exceed GitHub's 100 MB per-file git limit. This repo includes a GitHub Actions workflow that builds and publishes `Racepad-Android.apk` on **GitHub Releases**, while the PC Companion runs directly via Python (`python app.py`).
 
 ### Method 1: Automated Build & Upload via GitHub Actions (Recommended)
 
-The workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) builds `RacepadCompanion.exe` on `windows-latest` and `Racepad-Android.apk` on `ubuntu-latest`, then creates a GitHub Release with both files attached.
+The workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) builds `Racepad-Android.apk` on `ubuntu-latest` and publishes a GitHub Release automatically.
 
-**From GitHub Web UI (zero CLI setup):**
-1. Go to your repo on GitHub → **Actions** tab → **Build & Release Racepad**.
-2. Click **Run workflow**, enter a version tag (e.g., `v1.0.0`), and click **Run workflow**.
-3. Once complete, download `RacepadCompanion.exe` and `Racepad-Android.apk` from the **Releases** page.
+**From GitHub Web UI:**
+1. Open your repo → **Settings** → **Actions** → **General** → set **Workflow permissions** to **Read and write permissions** → **Save**.
+2. Go to **Actions** tab → **Build & Release Racepad**.
+3. Click **Run workflow**, enter a version tag (e.g., `v1.0.0`), and click **Run workflow**.
+4. Download `Racepad-Android.apk` from the **Releases** page once the run turns green.
 
 **Or by pushing a git tag:**
 ```powershell
@@ -333,26 +333,21 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-### Method 2: Build the `.exe` Locally & Upload Manually
+### Method 2: Build Locally & Upload Manually
 
-1. Run the PyInstaller build script from PowerShell or Command Prompt:
+1. Build the APK from `D:\racepad\mobile`:
    ```powershell
-   cd D:\racepad\pc
-   .\build_exe.bat
+   cd D:\racepad\mobile
+   flutter pub get
+   flutter build apk --release
    ```
-   This installs PyInstaller and creates **`D:\racepad\pc\dist\RacepadCompanion.exe`** with `acc_actions.json`, `vgamepad` (`ViGEmClient.dll`), `pyvjoy`, `qrcode`, and `Tkinter` bundled inside.
+   Output file: `D:\racepad\mobile\build\app\outputs\flutter-apk\app-release.apk`.
 
-2. **Run the `.exe` locally:**
-   - Double-click `RacepadCompanion.exe` for the Desktop GUI + Web Dashboard (`http://localhost:8765`).
-   - Or run `.\RacepadCompanion.exe --web` for headless Web UI mode only.
-
-3. **Upload the `.exe` (and `.apk`) to GitHub Releases manually:**
-   - **Web UI:** Open **Releases → Draft a new release**, enter tag `v1.0.0`, drag & drop `pc\dist\RacepadCompanion.exe` (and optionally `mobile\build\app\outputs\flutter-apk\app-release.apk`), then click **Publish release**.
-   - **Or via GitHub CLI (`gh`):**
-     ```powershell
-     gh auth login
-     gh release create v1.0.0 D:\racepad\pc\dist\RacepadCompanion.exe --title "Racepad v1.0.0" --notes "Windows PC Companion executable"
-     ```
+2. Upload to GitHub Releases manually via **Releases → Draft a new release**, or via GitHub CLI:
+   ```powershell
+   gh auth login
+   gh release create v1.0.0 D:\racepad\mobile\build\app\outputs\flutter-apk\app-release.apk --title "Racepad v1.0.0" --notes "Racepad Android release APK"
+   ```
 
 ---
 
