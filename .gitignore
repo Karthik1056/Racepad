@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+pytest-cache-files-*/
+.venv/
+venv/
+pc/build/
+pc/dist/
+*.spec
+
+# Flutter / Android extra build artifacts
+mobile/android/build/
+mobile/android/.kotlin/
+mobile/android/racepad_android.iml
+
+# OS / IDE / Logs
+.DS_Store
+Thumbs.db
+*.log

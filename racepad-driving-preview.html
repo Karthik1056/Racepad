@@ -1,0 +1,17 @@
+﻿<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Racepad • Driving layout preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101316;color:#f5f4eb;font:600 16px system-ui}main{max-width:1000px;margin:auto;padding:clamp(12px,3vw,32px)}header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}strong{letter-spacing:.13em}select,button{font:inherit;color:inherit;background:#232a2e;border:1px solid #485156;border-radius:9px;padding:10px;touch-action:none;user-select:none}button:active,button.held{background:#526159}section{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:12px;margin:14px 0}article{display:grid;gap:8px}aside{text-align:center;align-self:center;color:#aab4b5}output{display:block;font:700 clamp(32px,7vw,80px) monospace;color:#e7f699}small{font-size:12px;color:#b5bec0}.pedal{height:clamp(82px,29vh,215px);display:grid;align-content:end;text-align:left;padding:14px;font-size:22px;touch-action:none;background:linear-gradient(to top,var(--fill) var(--pct,0%),#242b30 0)}footer button{flex:1}button:focus-visible,select:focus-visible{outline:3px solid #e7f699}h1{font-size:16px}p{min-height:20px;color:#c2cbcc;font-size:14px}
+</style><main><header><strong>RACEPAD</strong><select aria-label="Simulator"><option>ACC</option><option>Assetto Corsa</option><option>iRacing</option></select><small>LAYOUT PREVIEW</small></header>
+<section><article><button data-shift="-1">− Downshift</button><button class="pedal" style="--fill:#a2463c" data-name="Brake">Brake <span>0%</span></button></article>
+<aside><small>DEMO GEAR</small><output id="gear">3</output><small id="profile">ACC</small></aside>
+<article><button data-shift="1">+ Upshift</button><button class="pedal" style="--fill:#486d47" data-name="Throttle">Throttle <span>0%</span></button></article></section>
+<footer></footer><p aria-live="polite">Hold a pedal and slide upward to add pressure.</p></main>
+<script>
+const el=s=>document.querySelector(s);
+const profiles={'ACC':['Pit limiter','TC +','ABS +','Flash'],'Assetto Corsa':['Pit limiter','Look left','Look right','Lights'],'iRacing':['Pit limiter','Black box','Next item','Push to talk']};
+function draw(){const name=el('select').value;el('#profile').textContent=name;el('footer').replaceChildren(...profiles[name].map(label=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>el('p').textContent=label+' pressed (preview)';return b}));}
+el('select').onchange=draw;draw();
+document.querySelectorAll('[data-shift]').forEach(b=>b.onclick=()=>{el('#gear').value=Math.min(6,Math.max(1,Number(el('#gear').value)+Number(b.dataset.shift)))});
+document.querySelectorAll('.pedal').forEach(b=>{function set(n){b.style.setProperty('--pct',n+'%');b.querySelector('span').textContent=n+'%'}function update(e){const r=b.getBoundingClientRect();set(Math.round(100*Math.min(1,Math.max(0,(r.bottom-e.clientY)/r.height))))}b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);update(e)};b.onpointermove=e=>{if(b.hasPointerCapture(e.pointerId))update(e)};b.onlostpointercapture=()=>set(0);});
+</script></html>
