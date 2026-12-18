@@ -1,7 +1,8 @@
 import 'dart:math' as math;
-import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
+
+import '../utils/racepad_motion.dart';
 
 class AccWheelFace extends CustomPainter {
   const AccWheelFace();
@@ -54,7 +55,7 @@ class AccWheelFace extends CustomPainter {
   bool shouldRepaint(AccWheelFace oldDelegate) => false;
 }
 
-class TelemetryDash extends StatelessWidget {
+class TelemetryDash extends StatefulWidget {
   final double diameter;
   final int? gear;
   final int? rpm;
@@ -75,47 +76,99 @@ class TelemetryDash extends StatelessWidget {
   });
 
   @override
+  State<TelemetryDash> createState() => _TelemetryDashState();
+}
+
+class _TelemetryDashState extends State<TelemetryDash> {
+  int _gearDirection = 1;
+
+  @override
+  void didUpdateWidget(covariant TelemetryDash oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.gear != oldWidget.gear) {
+      final prev = oldWidget.gear ?? 0;
+      final next = widget.gear ?? 0;
+      _gearDirection = next >= prev ? 1 : -1;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final gearLabel = switch (gear) {
+    final reduce = RacepadMotion.reduceMotion(context);
+    final gearLabel = switch (widget.gear) {
       null => '\u2014',
       -1 => 'R',
       0 => 'N',
       final gear => '$gear',
     };
-    final threshold = shiftRpm ?? 0;
-    return Container(
-      width: diameter,
-      height: diameter,
+    final threshold = widget.shiftRpm ?? 0;
+    final targetRpmFrac = threshold > 0
+        ? ((widget.rpm ?? 0) / threshold).clamp(0.0, 1.0)
+        : 0.0;
+    final d = widget.diameter;
+
+    return AnimatedContainer(
+      duration: RacepadMotion.pickDuration(
+        context,
+        const Duration(milliseconds: 120),
+        const Duration(milliseconds: 80),
+      ),
+      curve: RacepadMotion.easeOut,
+      width: d,
+      height: d,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: const RadialGradient(
           colors: [Color(0xFF221634), Color(0xFF100A19)],
         ),
-        border: Border.all(color: const Color(0xFF6B4F93)),
+        border: Border.all(
+          color: widget.shiftLight
+              ? const Color(0xFF70DCFF)
+              : const Color(0xFF6B4F93),
+          width: widget.shiftLight ? 1.8 : 1.0,
+        ),
+        boxShadow: widget.shiftLight
+            ? const [BoxShadow(color: Color(0x4470DCFF), blurRadius: 14)]
+            : null,
       ),
-      child: CustomPaint(
-        painter: _TelemetryRing(
-          rpmFraction: threshold > 0 ? (rpm ?? 0) / threshold : 0,
-          shiftLight: shiftLight,
-          steering: (angle / maxAngle).clamp(-1.0, 1.0),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(end: targetRpmFrac),
+        duration: RacepadMotion.pickDuration(
+          context,
+          const Duration(milliseconds: 90),
+        ),
+        curve: Curves.easeOut,
+        builder: (_, smoothRpmFrac, child) => CustomPaint(
+          painter: _TelemetryRing(
+            rpmFraction: smoothRpmFrac,
+            shiftLight: widget.shiftLight,
+            steering: (widget.angle / widget.maxAngle).clamp(-1.0, 1.0),
+          ),
+          child: child,
         ),
         child: Center(
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: SizedBox(
-              width: diameter * .78,
+              width: d * .78,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _reading('GEAR', gearLabel, large: true),
-                  SizedBox(height: diameter * .035),
+                  _gearReading(context, gearLabel, reduce),
+                  SizedBox(height: d * .035),
                   Row(
                     children: [
                       Expanded(
-                        child: _reading('RPM', rpm?.toString() ?? '\u2014'),
+                        child: _reading(
+                          'RPM',
+                          widget.rpm?.toString() ?? '\u2014',
+                        ),
                       ),
                       Expanded(
-                        child: _reading('ANGLE', '${angle.round()}\u00b0'),
+                        child: _reading(
+                          'ANGLE',
+                          '${widget.angle.round()}\u00b0',
+                        ),
                       ),
                     ],
                   ),
@@ -128,12 +181,75 @@ class TelemetryDash extends StatelessWidget {
     );
   }
 
-  Widget _reading(String label, String value, {bool large = false}) => Column(
+  Widget _gearReading(BuildContext context, String value, bool reduce) {
+    final d = widget.diameter;
+    final key = ValueKey(value);
+    return Column(
+      children: [
+        Text(
+          'GEAR',
+          style: TextStyle(
+            fontSize: d * .073,
+            color: const Color(0xFFC2B4D3),
+            letterSpacing: .7,
+            height: 1.1,
+          ),
+        ),
+        ClipRect(
+          child: AnimatedSwitcher(
+            duration: RacepadMotion.pickDuration(
+              context,
+              const Duration(milliseconds: 150),
+              const Duration(milliseconds: 80),
+            ),
+            switchInCurve: RacepadMotion.easeOut,
+            switchOutCurve: RacepadMotion.easeOut,
+            transitionBuilder: (child, anim) {
+              if (reduce) return FadeTransition(opacity: anim, child: child);
+              final incoming = child.key == key;
+              final offset = incoming
+                  ? Offset(0, _gearDirection > 0 ? 0.36 : -0.36)
+                  : Offset(0, _gearDirection > 0 ? -0.36 : 0.36);
+              return FadeTransition(
+                opacity: anim,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: offset,
+                    end: Offset.zero,
+                  ).animate(anim),
+                  child: ScaleTransition(
+                    scale: Tween<double>(begin: 0.88, end: 1.0).animate(anim),
+                    child: child,
+                  ),
+                ),
+              );
+            },
+            child: Text(
+              value,
+              key: key,
+              maxLines: 1,
+              style: TextStyle(
+                color: widget.shiftLight
+                    ? const Color(0xFF70DCFF)
+                    : const Color(0xFFF0F8FA),
+                fontWeight: FontWeight.w700,
+                fontSize: d * .30,
+                height: 1.08,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _reading(String label, String value) => Column(
     children: [
       Text(
         label,
         style: TextStyle(
-          fontSize: diameter * .073,
+          fontSize: widget.diameter * .073,
           color: const Color(0xFFC2B4D3),
           letterSpacing: .7,
           height: 1.1,
@@ -143,11 +259,9 @@ class TelemetryDash extends StatelessWidget {
         value,
         maxLines: 1,
         style: TextStyle(
-          color: large && shiftLight
-              ? const Color(0xFF70DCFF)
-              : const Color(0xFFF0F8FA),
+          color: const Color(0xFFF0F8FA),
           fontWeight: FontWeight.w700,
-          fontSize: diameter * (large ? .30 : .14),
+          fontSize: widget.diameter * .14,
           height: 1.08,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),

@@ -7,6 +7,7 @@ import '../services/native_bridge.dart';
 import '../services/sensor_service.dart';
 import '../services/storage_service.dart';
 import '../services/udp_service.dart';
+import '../utils/racepad_motion.dart';
 import '../widgets/editable_control.dart';
 import '../widgets/gamepad_controls.dart';
 import '../widgets/racepad_controls.dart';
@@ -166,9 +167,8 @@ class _ControllerScreenState extends State<ControllerScreen>
   Future<void> _openSetup() async {
     if (_locked || _editMode) return;
     await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (_) => AnimatedBuilder(
+      RacepadMotion.sheetRoute<void>(
+        (_) => AnimatedBuilder(
           animation: _sensorService,
           builder: (context, _) => SetupModal(
             settings: _settings,
@@ -496,6 +496,7 @@ class _ControllerScreenState extends State<ControllerScreen>
       coloredCap: round,
       borderRadius: BorderRadius.circular(round ? diameter / 2 : 12),
       accentColor: color,
+      shiftDirection: paddle ? (spec.targetCode == BtnBit.gearUp ? 1 : -1) : 0,
       haptics: paddle
           ? _settings.hapticsEnabled && _settings.hapticGear
           : haptics,
@@ -551,6 +552,7 @@ class _ControllerScreenState extends State<ControllerScreen>
             : BorderRadius.circular(16),
         haptics: _settings.hapticsEnabled && _settings.hapticGear,
         hapticKind: 'gear',
+        shiftDirection: bit == BtnBit.gearUp ? 1 : -1,
         onStateChanged: (pressed) => _onButton(bit, pressed),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -642,6 +644,7 @@ class _ControllerScreenState extends State<ControllerScreen>
       double height = racepadButtonDiameter,
       BorderRadius radius = racepadPillRadius,
       bool gear = false,
+      int shiftDirection = 0,
       bool face = false,
     }) => Semantics(
       label: name,
@@ -651,6 +654,7 @@ class _ControllerScreenState extends State<ControllerScreen>
         height: height,
         borderRadius: radius,
         flat: true,
+        shiftDirection: shiftDirection,
         haptics: gear
             ? _settings.hapticsEnabled && _settings.hapticGear
             : haptics,
@@ -694,6 +698,7 @@ class _ControllerScreenState extends State<ControllerScreen>
             ? (up ? racepadRightCap : racepadLeftCap)
             : racepadPillRadius,
         gear: true,
+        shiftDirection: up ? 1 : -1,
       );
     }
 
@@ -701,21 +706,35 @@ class _ControllerScreenState extends State<ControllerScreen>
       Widget button((String, int, RacepadIcon?, String) item) {
         final (id, bit, icon, direction) = item;
         final name = icon == null ? _racepadFaceLabel(id) : label(id);
+        final childWidget =
+            icon != null && name == LayoutConfig.defaultLabels[id]
+            ? RacepadGlyph(icon, size: 19)
+            : Text(
+                name,
+                key: ValueKey(name),
+                style: TextStyle(
+                  color: racepadText,
+                  fontSize: name.length == 1 ? 24.5 : 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              );
         return hold(
           icon != null && name == LayoutConfig.defaultLabels[id]
               ? direction
               : name,
           bit,
-          icon != null && name == LayoutConfig.defaultLabels[id]
-              ? RacepadGlyph(icon, size: 19)
-              : Text(
-                  name,
-                  style: TextStyle(
-                    color: racepadText,
-                    fontSize: name.length == 1 ? 24.5 : 12,
-                    fontWeight: FontWeight.w700,
+          icon == null
+              ? AnimatedSwitcher(
+                  duration: RacepadMotion.pickDuration(
+                    context,
+                    const Duration(milliseconds: 140),
+                    const Duration(milliseconds: 80),
                   ),
-                ),
+                  switchInCurve: RacepadMotion.easeOut,
+                  switchOutCurve: RacepadMotion.easeOut,
+                  child: childWidget,
+                )
+              : childWidget,
           face: icon == null,
         );
       }
@@ -756,11 +775,20 @@ class _ControllerScreenState extends State<ControllerScreen>
                 height: 34.5,
                 radius: racepadLeftCap,
                 tooltip: _udpService.streaming ? 'Disconnect' : 'Power',
+                borderColor: _udpService.streaming
+                    ? (_udpService.connected
+                          ? const Color(0x6610B981)
+                          : const Color(0xFFBF87F5))
+                    : null,
                 onTap: tap(_locked ? null : _togglePower),
                 child: RacepadGlyph(
                   RacepadIcon.power,
                   size: 17,
-                  color: _udpService.streaming ? racepadPurple : racepadText,
+                  color: _udpService.streaming
+                      ? (_udpService.connected
+                            ? const Color(0xFF10B981)
+                            : racepadPurple)
+                      : racepadText,
                 ),
               ),
               RacepadTapControl(
@@ -779,37 +807,14 @@ class _ControllerScreenState extends State<ControllerScreen>
         'status_pill',
         AnimatedBuilder(
           animation: _udpService,
-          builder: (_, _) {
-            final streaming = _udpService.streaming;
-            final host = _udpService.pcName.isEmpty
-                ? _settings.pcIp
-                : _udpService.pcName;
-            final status = !streaming
-                ? 'CONNECT'
-                : _udpService.connected
-                ? 'CONNECTED • $host • ${_udpService.pingMs}ms'
-                : 'CONNECTING • ${_settings.pcIp}';
-            return RacepadTapControl(
-              width: 227.5,
-              height: 33,
-              highlighted: !streaming,
-              onTap: tap(_locked ? null : _togglePower),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text(
-                  status,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: streaming ? racepadText : racepadPurple,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: .35,
-                    fontSize: 10,
-                  ),
-                ),
-              ),
-            );
-          },
+          builder: (_, _) => ReferenceStatusPill(
+            streaming: _udpService.streaming,
+            connected: _udpService.connected,
+            ip: _settings.pcIp,
+            pcName: _udpService.pcName,
+            pingMs: _udpService.pingMs,
+            onTap: tap(_locked ? null : _togglePower),
+          ),
         ),
       ),
       if (placements['gear_shifters']?.visible != false)
@@ -911,6 +916,7 @@ class _ControllerScreenState extends State<ControllerScreen>
             width: 50.5,
             height: 50.5,
             tooltip: 'Setup',
+            rotateOnPress: true,
             onTap: tap(_locked ? null : _openSetup),
             child: const RacepadGlyph(RacepadIcon.settings, size: 26),
           ),
@@ -1130,6 +1136,7 @@ class _ControllerScreenState extends State<ControllerScreen>
           icon: Icons.settings_outlined,
           label: _layout.labelFor(mode, 'util_setup'),
           disabled: _locked,
+          rotateOnPress: true,
           haptics: _settings.hapticsEnabled && _settings.hapticButton,
           onTap: _openSetup,
         ),
@@ -1388,6 +1395,7 @@ class _ControllerScreenState extends State<ControllerScreen>
           icon: Icons.settings_outlined,
           label: _layout.labelFor(mode, 'util_setup'),
           disabled: _locked,
+          rotateOnPress: true,
           haptics: _settings.hapticsEnabled && _settings.hapticButton,
           onTap: _openSetup,
         ),
@@ -1582,247 +1590,281 @@ class _ControllerScreenState extends State<ControllerScreen>
     }
   }
 
-  Widget _buildEditToolbar(Map<String, WidgetPlacement> placements) {
-    final mode = _settings.activeLayout;
-    final modeTitle = mode == ControllerMode.gamepad ? 'GAMEPAD' : 'RACEPAD';
-
-    return Positioned(
-      top: 8,
-      left: 12,
-      right: 12,
-      child: Center(
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 740),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: const Color(0xF011121A),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: const Color(0xFFA78BFA), width: 1.2),
-            boxShadow: const [
-              BoxShadow(color: Color(0x66000000), blurRadius: 14),
-            ],
+  Widget _animatedOverlay({
+    required bool visible,
+    required Offset hiddenOffset,
+    required Alignment alignment,
+    required Widget child,
+  }) {
+    final reduce = RacepadMotion.reduceMotion(context);
+    return IgnorePointer(
+      ignoring: !visible,
+      child: Align(
+        alignment: alignment,
+        child: AnimatedSlide(
+          offset: reduce || visible ? Offset.zero : hiddenOffset,
+          duration: RacepadMotion.pickDuration(
+            context,
+            visible
+                ? const Duration(milliseconds: 200)
+                : const Duration(milliseconds: 150),
           ),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0x26A78BFA),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    'EDIT • $modeTitle',
-                    style: const TextStyle(
-                      color: Color(0xFFC4B5FD),
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.7,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                if (_selectedId == null)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 4),
-                    child: Text(
-                      'Tap or double-tap any control',
-                      style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 11),
-                    ),
-                  ),
-                TextButton.icon(
-                  style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF10B981),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  onPressed: _openAddControlDialog,
-                  icon: const Icon(Icons.add_circle_outline, size: 15),
-                  label: const Text('Add', style: TextStyle(fontSize: 11)),
-                ),
-                TextButton.icon(
-                  style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF22D3EE),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  onPressed: _openPresetsDialog,
-                  icon: const Icon(Icons.bookmarks_outlined, size: 14),
-                  label: const Text('Presets', style: TextStyle(fontSize: 11)),
-                ),
-                const SizedBox(width: 4),
-                InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: () => setState(() => _snapToGrid = !_snapToGrid),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _snapToGrid
-                          ? const Color(0x2EA78BFA)
-                          : const Color(0xFF1A1B24),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: _snapToGrid
-                            ? const Color(0xFFA78BFA)
-                            : const Color(0xFF2E303D),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.grid_on,
-                          size: 13,
-                          color: _snapToGrid
-                              ? const Color(0xFFC4B5FD)
-                              : const Color(0xFF9CA3AF),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Grid',
-                          style: TextStyle(
-                            color: _snapToGrid
-                                ? Colors.white
-                                : const Color(0xFF9CA3AF),
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-                PopupMenuButton<String>(
-                  color: const Color(0xFF14151F),
-                  onSelected: _handleResetAction,
-                  itemBuilder: (_) => [
-                    if (_selectedId != null)
-                      PopupMenuItem(
-                        value: 'selected',
-                        child: Text(
-                          'Reset ${_layout.friendlyNameFor(mode, _selectedId!)}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                      ),
-                    const PopupMenuItem(
-                      value: 'names',
-                      child: Text(
-                        'Reset All Custom Names (XYAB, etc.)',
-                        style: TextStyle(
-                          color: Color(0xFF22D3EE),
-                          fontSize: 12.5,
-                        ),
-                      ),
-                    ),
-                    const PopupMenuItem(
-                      value: 'all',
-                      child: Text(
-                        'Reset Entire Layout to Default',
-                        style: TextStyle(
-                          color: Color(0xFFEF4444),
-                          fontSize: 12.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0x1AEF4444),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0x66EF4444)),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.restart_alt,
-                          size: 13,
-                          color: Color(0xFFF87171),
-                        ),
-                        SizedBox(width: 4),
-                        Text(
-                          'Reset',
-                          style: TextStyle(
-                            color: Color(0xFFF87171),
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFA78BFA),
-                    foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 6,
-                    ),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  onPressed: () async {
-                    final mode = _settings.activeLayout;
-                    if (_layout.activePreset(mode) != null) {
-                      _layout.savePreset(
-                        mode,
-                        '',
-                        tuning: _settings.tuningSnapshot(),
-                        update: true,
-                      );
-                    }
-                    await StorageService.saveLayout(_layout);
-                    _syncLayoutNow();
-                    if (mounted) {
-                      setState(() {
-                        _editMode = false;
-                        _selectedId = null;
-                      });
-                    }
-                  },
-                  child: Text(
-                    _layout.activePreset(_settings.activeLayout) == null
-                        ? 'Done'
-                        : 'Save preset',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
+          curve: RacepadMotion.easeOut,
+          child: AnimatedOpacity(
+            opacity: visible ? 1.0 : 0.0,
+            duration: RacepadMotion.pickDuration(
+              context,
+              visible
+                  ? const Duration(milliseconds: 180)
+                  : const Duration(milliseconds: 130),
+              const Duration(milliseconds: 90),
             ),
+            curve: RacepadMotion.easeOut,
+            child: child,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildSelectedInspector() {
+  Widget _buildEditOverlay(Map<String, WidgetPlacement> placements) {
+    final showInspector = _editMode && _selectedId != null;
+    return Positioned.fill(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Stack(
+          children: [
+            _animatedOverlay(
+              visible: _editMode,
+              hiddenOffset: const Offset(0, -0.35),
+              alignment: Alignment.topCenter,
+              child: _buildEditToolbarContent(placements),
+            ),
+            _animatedOverlay(
+              visible: showInspector,
+              hiddenOffset: const Offset(0, 0.35),
+              alignment: Alignment.bottomCenter,
+              child: _buildSelectedInspectorContent(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEditToolbarContent(Map<String, WidgetPlacement> placements) {
+    final mode = _settings.activeLayout;
+    final modeTitle = mode == ControllerMode.gamepad ? 'GAMEPAD' : 'RACEPAD';
+
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 740),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: const Color(0xF011121A),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFA78BFA), width: 1.2),
+        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 14)],
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0x26A78BFA),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                'EDIT • $modeTitle',
+                style: const TextStyle(
+                  color: Color(0xFFC4B5FD),
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.7,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            if (_selectedId == null)
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  'Tap or double-tap any control',
+                  style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 11),
+                ),
+              ),
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                foregroundColor: const Color(0xFF10B981),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              onPressed: _openAddControlDialog,
+              icon: const Icon(Icons.add_circle_outline, size: 15),
+              label: const Text('Add', style: TextStyle(fontSize: 11)),
+            ),
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                foregroundColor: const Color(0xFF22D3EE),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              onPressed: _openPresetsDialog,
+              icon: const Icon(Icons.bookmarks_outlined, size: 14),
+              label: const Text('Presets', style: TextStyle(fontSize: 11)),
+            ),
+            const SizedBox(width: 4),
+            InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => setState(() => _snapToGrid = !_snapToGrid),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: _snapToGrid
+                      ? const Color(0x2EA78BFA)
+                      : const Color(0xFF1A1B24),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: _snapToGrid
+                        ? const Color(0xFFA78BFA)
+                        : const Color(0xFF2E303D),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.grid_on,
+                      size: 13,
+                      color: _snapToGrid
+                          ? const Color(0xFFC4B5FD)
+                          : const Color(0xFF9CA3AF),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Grid',
+                      style: TextStyle(
+                        color: _snapToGrid
+                            ? Colors.white
+                            : const Color(0xFF9CA3AF),
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            PopupMenuButton<String>(
+              color: const Color(0xFF14151F),
+              onSelected: _handleResetAction,
+              itemBuilder: (_) => [
+                if (_selectedId != null)
+                  PopupMenuItem(
+                    value: 'selected',
+                    child: Text(
+                      'Reset ${_layout.friendlyNameFor(mode, _selectedId!)}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ),
+                const PopupMenuItem(
+                  value: 'names',
+                  child: Text(
+                    'Reset All Custom Names (XYAB, etc.)',
+                    style: TextStyle(color: Color(0xFF22D3EE), fontSize: 12.5),
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'all',
+                  child: Text(
+                    'Reset Entire Layout to Default',
+                    style: TextStyle(color: Color(0xFFEF4444), fontSize: 12.5),
+                  ),
+                ),
+              ],
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0x1AEF4444),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0x66EF4444)),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.restart_alt, size: 13, color: Color(0xFFF87171)),
+                    SizedBox(width: 4),
+                    Text(
+                      'Reset',
+                      style: TextStyle(
+                        color: Color(0xFFF87171),
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFA78BFA),
+                foregroundColor: Colors.black,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              onPressed: () async {
+                final mode = _settings.activeLayout;
+                if (_layout.activePreset(mode) != null) {
+                  _layout.savePreset(
+                    mode,
+                    '',
+                    tuning: _settings.tuningSnapshot(),
+                    update: true,
+                  );
+                }
+                await StorageService.saveLayout(_layout);
+                _syncLayoutNow();
+                if (mounted) {
+                  setState(() {
+                    _editMode = false;
+                    _selectedId = null;
+                  });
+                }
+              },
+              child: Text(
+                _layout.activePreset(_settings.activeLayout) == null
+                    ? 'Done'
+                    : 'Save preset',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSelectedInspectorContent() {
     final id = _selectedId;
     if (id == null) return const SizedBox.shrink();
     final mode = _settings.activeLayout;
@@ -1846,157 +1888,143 @@ class _ControllerScreenState extends State<ControllerScreen>
     final name = _layout.friendlyNameFor(mode, id);
     final renameText = id == 'face_buttons' ? 'Edit XYAB' : 'Rename';
 
-    return Positioned(
-      bottom: 8,
-      left: 12,
-      right: 12,
-      child: Center(
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 740),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: const Color(0xF011121A),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFF2E303D), width: 1.2),
-            boxShadow: const [
-              BoxShadow(color: Color(0x66000000), blurRadius: 14),
-            ],
-          ),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  name,
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 740),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: const Color(0xF011121A),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFF2E303D), width: 1.2),
+        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 14)],
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              name,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (output != null)
+              Padding(
+                padding: const EdgeInsets.only(left: 6),
+                child: Text(
+                  output,
                   style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                if (output != null)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 6),
-                    child: Text(
-                      output,
-                      style: const TextStyle(
-                        color: Color(0xFFC4B5FD),
-                        fontSize: 10,
-                      ),
-                    ),
-                  ),
-                const SizedBox(width: 6),
-                Text(
-                  '${(sel.xPct * 100).round()}%,${(sel.yPct * 100).round()}%',
-                  style: const TextStyle(
-                    color: Color(0xFF9CA3AF),
+                    color: Color(0xFFC4B5FD),
                     fontSize: 10,
                   ),
                 ),
-                const SizedBox(width: 6),
-                _inspectorIconBtn(
-                  Icons.keyboard_arrow_left,
-                  () => _nudgeSelected(-0.01, 0),
-                ),
-                _inspectorIconBtn(
-                  Icons.keyboard_arrow_up,
-                  () => _nudgeSelected(0, -0.01),
-                ),
-                _inspectorIconBtn(
-                  Icons.keyboard_arrow_down,
-                  () => _nudgeSelected(0, 0.01),
-                ),
-                _inspectorIconBtn(
-                  Icons.keyboard_arrow_right,
-                  () => _nudgeSelected(0.01, 0),
-                ),
-                Container(
-                  width: 1,
-                  height: 16,
-                  margin: const EdgeInsets.symmetric(horizontal: 6),
-                  color: const Color(0xFF2E303D),
-                ),
-                _inspectorIconBtn(Icons.remove, () => _scaleSelected(-0.08)),
-                InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: () => setState(() {
-                    _layout.updatePlacementForId(
-                      mode,
-                      id,
-                      sel.copyWith(scale: 1.0),
-                    );
-                  }),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Text(
-                      '${(sel.scale * 100).round()}%',
-                      style: const TextStyle(
-                        color: Color(0xFFC4B5FD),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-                _inspectorIconBtn(Icons.add, () => _scaleSelected(0.08)),
-                if (hasEditableLabels) ...[
-                  const SizedBox(width: 6),
-                  InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () => _editSelectedLabels(id),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0x1F22D3EE),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0x6622D3EE)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.edit_outlined,
-                            size: 13,
-                            color: Color(0xFF22D3EE),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            renameText,
-                            style: const TextStyle(
-                              color: Color(0xFF22D3EE),
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-                const SizedBox(width: 4),
-                _inspectorIconBtn(
-                  Icons.restart_alt,
-                  () => setState(() => _layout.resetControlToDefault(mode, id)),
-                  color: const Color(0xFFFBBF24),
-                ),
-                if (canDelete)
-                  _inspectorIconBtn(
-                    isCustom
-                        ? Icons.delete_outline
-                        : Icons.visibility_off_outlined,
-                    () => setState(() {
-                      _layout.removeControl(mode, id);
-                      _selectedId = null;
-                    }),
-                    color: const Color(0xFFEF4444),
-                  ),
-              ],
+              ),
+            const SizedBox(width: 6),
+            Text(
+              '${(sel.xPct * 100).round()}%,${(sel.yPct * 100).round()}%',
+              style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 10),
             ),
-          ),
+            const SizedBox(width: 6),
+            _inspectorIconBtn(
+              Icons.keyboard_arrow_left,
+              () => _nudgeSelected(-0.01, 0),
+            ),
+            _inspectorIconBtn(
+              Icons.keyboard_arrow_up,
+              () => _nudgeSelected(0, -0.01),
+            ),
+            _inspectorIconBtn(
+              Icons.keyboard_arrow_down,
+              () => _nudgeSelected(0, 0.01),
+            ),
+            _inspectorIconBtn(
+              Icons.keyboard_arrow_right,
+              () => _nudgeSelected(0.01, 0),
+            ),
+            Container(
+              width: 1,
+              height: 16,
+              margin: const EdgeInsets.symmetric(horizontal: 6),
+              color: const Color(0xFF2E303D),
+            ),
+            _inspectorIconBtn(Icons.remove, () => _scaleSelected(-0.08)),
+            InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => setState(() {
+                _layout.updatePlacementForId(
+                  mode,
+                  id,
+                  sel.copyWith(scale: 1.0),
+                );
+              }),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  '${(sel.scale * 100).round()}%',
+                  style: const TextStyle(
+                    color: Color(0xFFC4B5FD),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            _inspectorIconBtn(Icons.add, () => _scaleSelected(0.08)),
+            if (hasEditableLabels) ...[
+              const SizedBox(width: 6),
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => _editSelectedLabels(id),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0x1F22D3EE),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0x6622D3EE)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.edit_outlined,
+                        size: 13,
+                        color: Color(0xFF22D3EE),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        renameText,
+                        style: const TextStyle(
+                          color: Color(0xFF22D3EE),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(width: 4),
+            _inspectorIconBtn(
+              Icons.restart_alt,
+              () => setState(() => _layout.resetControlToDefault(mode, id)),
+              color: const Color(0xFFFBBF24),
+            ),
+            if (canDelete)
+              _inspectorIconBtn(
+                isCustom ? Icons.delete_outline : Icons.visibility_off_outlined,
+                () => setState(() {
+                  _layout.removeControl(mode, id);
+                  _selectedId = null;
+                }),
+                color: const Color(0xFFEF4444),
+              ),
+          ],
         ),
       ),
     );
@@ -2066,8 +2094,7 @@ class _ControllerScreenState extends State<ControllerScreen>
                               ),
                             ),
                           ),
-                          if (_editMode) _buildEditToolbar(placements),
-                          if (_editMode) _buildSelectedInspector(),
+                          _buildEditOverlay(placements),
                         ],
                       );
                     }
@@ -2125,8 +2152,7 @@ class _ControllerScreenState extends State<ControllerScreen>
                           ),
                         ...controls,
                         ..._buildCustomControls(size),
-                        if (_editMode) _buildEditToolbar(placements),
-                        if (_editMode) _buildSelectedInspector(),
+                        _buildEditOverlay(placements),
                       ],
                     );
                   },

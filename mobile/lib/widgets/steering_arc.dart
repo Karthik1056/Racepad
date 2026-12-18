@@ -1,6 +1,9 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../services/native_bridge.dart';
+import '../utils/racepad_motion.dart';
 
 /// Center semi-circular steering arc, degree readout, RACEPAD pill, and Lock toggle.
 class SteeringArcCluster extends StatelessWidget {
@@ -49,6 +52,7 @@ class SteeringArcCluster extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                     letterSpacing: -0.5,
                     height: 1.0,
+                    fontFeatures: [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
@@ -87,9 +91,17 @@ class SteeringArcCluster extends StatelessWidget {
                 if (haptics) NativeBridge.vibrate('tap');
                 onToggleLock();
               },
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: AnimatedContainer(
+                duration: RacepadMotion.pickDuration(
+                  context,
+                  RacepadMotion.stateDuration,
+                  const Duration(milliseconds: 90),
+                ),
+                curve: RacepadMotion.easeOut,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: locked
                       ? const Color(0x28A78BFA)
@@ -105,12 +117,20 @@ class SteeringArcCluster extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      locked ? Icons.lock : Icons.lock_open,
-                      size: 13,
-                      color: locked
-                          ? const Color(0xFFA78BFA)
-                          : const Color(0xFF9CA3AF),
+                    AnimatedSwitcher(
+                      duration: RacepadMotion.pickDuration(
+                        context,
+                        RacepadMotion.stateDuration,
+                        const Duration(milliseconds: 90),
+                      ),
+                      child: Icon(
+                        locked ? Icons.lock : Icons.lock_open,
+                        key: ValueKey(locked),
+                        size: 13,
+                        color: locked
+                            ? const Color(0xFFA78BFA)
+                            : const Color(0xFF9CA3AF),
+                      ),
                     ),
                     const SizedBox(width: 5),
                     Text(
@@ -137,8 +157,10 @@ class SteeringArcCluster extends StatelessWidget {
                   onRecenter!();
                 },
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF0C0D12),
                     borderRadius: BorderRadius.circular(16),
@@ -202,9 +224,14 @@ class _ArcPainter extends CustomPainter {
       final rIn = radius + (isMajor ? 6.0 : 8.0);
       final rOut = radius + (isMajor ? 13.0 : 11.0);
       canvas.drawLine(
-        Offset(center.dx + rIn * math.cos(ang), center.dy + rIn * math.sin(ang)),
         Offset(
-            center.dx + rOut * math.cos(ang), center.dy + rOut * math.sin(ang)),
+          center.dx + rIn * math.cos(ang),
+          center.dy + rIn * math.sin(ang),
+        ),
+        Offset(
+          center.dx + rOut * math.cos(ang),
+          center.dy + rOut * math.sin(ang),
+        ),
         tickPaint,
       );
     }
@@ -240,10 +267,14 @@ class _ArcPainter extends CustomPainter {
 
     // Center 0° tick
     canvas.drawLine(
-      Offset(center.dx + (radius - 7) * math.cos(midAngle),
-          center.dy + (radius - 7) * math.sin(midAngle)),
-      Offset(center.dx + (radius + 7) * math.cos(midAngle),
-          center.dy + (radius + 7) * math.sin(midAngle)),
+      Offset(
+        center.dx + (radius - 7) * math.cos(midAngle),
+        center.dy + (radius - 7) * math.sin(midAngle),
+      ),
+      Offset(
+        center.dx + (radius + 7) * math.cos(midAngle),
+        center.dy + (radius + 7) * math.sin(midAngle),
+      ),
       Paint()
         ..color = const Color(0xFF9CA3AF)
         ..strokeWidth = 1.8,

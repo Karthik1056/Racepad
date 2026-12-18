@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../utils/racepad_motion.dart';
+
 const racepadCanvasSize = Size(780, 360);
 const racepadButtonDiameter = 50.5;
 const racepadOutline = Color(0xFF282828);
@@ -13,13 +15,16 @@ const racepadPillRadius = BorderRadius.all(Radius.circular(60));
 const racepadLeftCap = BorderRadius.horizontal(left: Radius.circular(60));
 const racepadRightCap = BorderRadius.horizontal(right: Radius.circular(60));
 
-class RacepadTapControl extends StatelessWidget {
+class RacepadTapControl extends StatefulWidget {
   final double width;
   final double height;
   final BorderRadius radius;
   final String? tooltip;
   final VoidCallback? onTap;
   final bool highlighted;
+  final Color? borderColor;
+  final Color? fillColor;
+  final bool rotateOnPress;
   final Widget child;
 
   const RacepadTapControl({
@@ -31,33 +36,272 @@ class RacepadTapControl extends StatelessWidget {
     this.tooltip,
     this.onTap,
     this.highlighted = false,
+    this.borderColor,
+    this.fillColor,
+    this.rotateOnPress = false,
   });
 
   @override
+  State<RacepadTapControl> createState() => _RacepadTapControlState();
+}
+
+class _RacepadTapControlState extends State<RacepadTapControl> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    final control = SizedBox(
-      width: width,
-      height: height,
-      child: Material(
-        color: highlighted ? const Color(0xFF1B152E) : Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(
-            color: highlighted ? const Color(0xFFBF87F5) : racepadOutline,
+    final reduce = RacepadMotion.reduceMotion(context);
+    final effectiveFill =
+        widget.fillColor ??
+        (widget.highlighted ? const Color(0xFF1B152E) : Colors.transparent);
+    final effectiveBorder =
+        widget.borderColor ??
+        (widget.highlighted ? const Color(0xFFBF87F5) : racepadOutline);
+    final body = widget.rotateOnPress && !reduce
+        ? AnimatedRotation(
+            turns: _pressed && widget.onTap != null ? 0.08 : 0.0,
+            duration: RacepadMotion.pressDuration,
+            curve: RacepadMotion.easeOut,
+            child: widget.child,
+          )
+        : widget.child;
+
+    final control = AnimatedScale(
+      scale: reduce ? 1.0 : (_pressed && widget.onTap != null ? 0.94 : 1.0),
+      duration: RacepadMotion.pickDuration(
+        context,
+        RacepadMotion.pressDuration,
+      ),
+      curve: RacepadMotion.easeOut,
+      child: AnimatedContainer(
+        duration: RacepadMotion.pickDuration(
+          context,
+          RacepadMotion.stateDuration,
+          const Duration(milliseconds: 100),
+        ),
+        curve: RacepadMotion.easeOut,
+        width: widget.width,
+        height: widget.height,
+        decoration: BoxDecoration(
+          color: effectiveFill,
+          borderRadius: widget.radius,
+          border: Border.all(
+            color: _pressed && widget.onTap != null
+                ? const Color(0xFFBF87F5)
+                : effectiveBorder,
             width: 1.15,
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          borderRadius: radius,
-          onTap: onTap,
-          child: Center(child: child),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: widget.radius,
+            onHighlightChanged: widget.onTap == null
+                ? null
+                : (v) => setState(() => _pressed = v),
+            onTap: widget.onTap,
+            child: Center(child: body),
+          ),
         ),
       ),
     );
-    return tooltip == null
+    return widget.tooltip == null
         ? control
-        : Tooltip(message: tooltip!, child: control);
+        : Tooltip(message: widget.tooltip!, child: control);
+  }
+}
+
+/// Interactive status pill for Reference Racepad mode with connecting pulse and live state transition.
+class ReferenceStatusPill extends StatefulWidget {
+  final bool streaming;
+  final bool connected;
+  final String ip;
+  final String pcName;
+  final int pingMs;
+  final VoidCallback? onTap;
+
+  const ReferenceStatusPill({
+    super.key,
+    required this.streaming,
+    required this.connected,
+    required this.ip,
+    required this.pcName,
+    required this.pingMs,
+    this.onTap,
+  });
+
+  @override
+  State<ReferenceStatusPill> createState() => _ReferenceStatusPillState();
+}
+
+class _ReferenceStatusPillState extends State<ReferenceStatusPill>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulseCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
+    _syncPulse();
+  }
+
+  @override
+  void didUpdateWidget(covariant ReferenceStatusPill oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncPulse();
+  }
+
+  void _syncPulse() {
+    final connecting = widget.streaming && !widget.connected;
+    if (connecting) {
+      if (!_pulseCtrl.isAnimating) {
+        _pulseCtrl.repeat(reverse: true);
+      }
+    } else if (_pulseCtrl.isAnimating) {
+      _pulseCtrl.stop();
+      _pulseCtrl.value = 1.0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulseCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = RacepadMotion.reduceMotion(context);
+    final streaming = widget.streaming;
+    final connected = widget.connected;
+    final host = widget.pcName.isEmpty ? widget.ip : widget.pcName;
+    final status = !streaming
+        ? 'CONNECT'
+        : connected
+        ? 'CONNECTED • $host • ${widget.pingMs}ms'
+        : 'CONNECTING • ${widget.ip}';
+    final stateKey = !streaming
+        ? 'idle'
+        : (connected ? 'connected' : 'connecting');
+
+    final borderColor = !streaming
+        ? const Color(0xFFBF87F5)
+        : connected
+        ? const Color(0x6610B981)
+        : const Color(0x88F59E0B);
+    final fillColor = !streaming
+        ? const Color(0xFF1B152E)
+        : connected
+        ? const Color(0xFF0A1613)
+        : const Color(0xFF16131D);
+    final dotColor = !streaming
+        ? racepadPurple
+        : connected
+        ? const Color(0xFF10B981)
+        : const Color(0xFFF59E0B);
+
+    return RacepadTapControl(
+      width: 227.5,
+      height: 33,
+      highlighted: !streaming,
+      borderColor: borderColor,
+      fillColor: fillColor,
+      onTap: widget.onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedBuilder(
+              animation: _pulseCtrl,
+              builder: (_, _) {
+                final connecting = streaming && !connected;
+                final pulse = connecting && !reduce
+                    ? 0.42 + 0.58 * Curves.easeInOut.transform(_pulseCtrl.value)
+                    : 1.0;
+                final dotScale = connecting && !reduce
+                    ? 0.85 + 0.30 * Curves.easeInOut.transform(_pulseCtrl.value)
+                    : (connected ? 1.08 : 1.0);
+                return Transform.scale(
+                  scale: dotScale,
+                  child: AnimatedContainer(
+                    duration: RacepadMotion.pickDuration(
+                      context,
+                      RacepadMotion.stateDuration,
+                      const Duration(milliseconds: 100),
+                    ),
+                    curve: RacepadMotion.easeOut,
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: dotColor.withValues(alpha: pulse),
+                      shape: BoxShape.circle,
+                      boxShadow: streaming
+                          ? [
+                              BoxShadow(
+                                color: dotColor.withValues(alpha: 0.7 * pulse),
+                                blurRadius: 6,
+                              ),
+                            ]
+                          : null,
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(width: 7),
+            Flexible(
+              child: AnimatedSwitcher(
+                duration: RacepadMotion.pickDuration(
+                  context,
+                  const Duration(milliseconds: 180),
+                  const Duration(milliseconds: 100),
+                ),
+                switchInCurve: RacepadMotion.easeOut,
+                switchOutCurve: RacepadMotion.easeOut,
+                transitionBuilder: (child, anim) {
+                  if (reduce) {
+                    return FadeTransition(opacity: anim, child: child);
+                  }
+                  return FadeTransition(
+                    opacity: anim,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.25),
+                        end: Offset.zero,
+                      ).animate(anim),
+                      child: child,
+                    ),
+                  );
+                },
+                child: Text(
+                  status,
+                  key: ValueKey(stateKey),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: !streaming
+                        ? racepadPurple
+                        : connected
+                        ? const Color(0xFFE5E7EB)
+                        : const Color(0xFFFDE68A),
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: .35,
+                    fontSize: 10,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -124,75 +368,120 @@ class RacepadSteeringDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduce = RacepadMotion.reduceMotion(context);
     final degrees = angle.round();
+    final arcAndDegrees = SizedBox(
+      key: const ValueKey('arc'),
+      width: 207,
+      height: 118,
+      child: Stack(
+        alignment: Alignment.topCenter,
+        children: [
+          Positioned(
+            top: 0,
+            child: CustomPaint(
+              size: const Size(134, 81),
+              painter: _RacepadArc((angle / maxAngle).clamp(-1, 1).toDouble()),
+            ),
+          ),
+          Positioned(
+            top: 46,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${degrees.abs()}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 49,
+                    height: 1,
+                    letterSpacing: -1,
+                    fontWeight: FontWeight.w400,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 3),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        '°',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 29,
+                          height: 1,
+                        ),
+                      ),
+                      if (degrees != 0)
+                        Text(
+                          degrees < 0 ? 'L' : 'R',
+                          style: const TextStyle(
+                            color: racepadMuted,
+                            fontSize: 10,
+                            height: 1,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
     return SizedBox(
       width: 207,
       height: 194,
       child: Stack(
         alignment: Alignment.topCenter,
         children: [
-          if (telemetry != null)
-            Positioned(top: 0, child: telemetry!)
-          else ...[
-            Positioned(
-              top: 0,
-              child: CustomPaint(
-                size: const Size(134, 81),
-                painter: _RacepadArc(
-                  (angle / maxAngle).clamp(-1, 1).toDouble(),
+          Positioned(
+            top: 0,
+            child: SizedBox(
+              width: 207,
+              height: 118,
+              child: AnimatedSwitcher(
+                duration: RacepadMotion.pickDuration(
+                  context,
+                  const Duration(milliseconds: 180),
+                  const Duration(milliseconds: 100),
                 ),
-              ),
-            ),
-            Positioned(
-              top: 46,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${degrees.abs()}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 49,
-                      height: 1,
-                      letterSpacing: -1,
-                      fontWeight: FontWeight.w400,
+                switchInCurve: RacepadMotion.easeOut,
+                switchOutCurve: RacepadMotion.easeOut,
+                transitionBuilder: (child, anim) {
+                  if (reduce) {
+                    return FadeTransition(opacity: anim, child: child);
+                  }
+                  return FadeTransition(
+                    opacity: anim,
+                    child: ScaleTransition(
+                      scale: Tween<double>(begin: 0.95, end: 1.0).animate(anim),
+                      child: child,
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 3),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          '°',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 29,
-                            height: 1,
-                          ),
+                  );
+                },
+                child: telemetry != null
+                    ? KeyedSubtree(
+                        key: const ValueKey('telemetry'),
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: telemetry!,
                         ),
-                        if (degrees != 0)
-                          Text(
-                            degrees < 0 ? 'L' : 'R',
-                            style: const TextStyle(
-                              color: racepadMuted,
-                              fontSize: 10,
-                              height: 1,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
+                      )
+                    : arcAndDegrees,
               ),
             ),
-          ],
+          ),
           Positioned(
             top: 119,
             child: RacepadTapControl(
               width: 207,
               height: 36.5,
+              highlighted: telemetry != null,
               onTap: onTelemetry,
               child: const Text(
                 '•  RACEPAD  •',
@@ -216,10 +505,28 @@ class RacepadSteeringDisplay extends StatelessWidget {
                   width: 42,
                   height: 38,
                   child: Center(
-                    child: RacepadGlyph(
-                      RacepadIcon.lock,
-                      size: 24,
-                      color: locked ? racepadPurple : racepadMuted,
+                    child: AnimatedScale(
+                      scale: reduce ? 1.0 : (locked ? 1.08 : 1.0),
+                      duration: RacepadMotion.pickDuration(
+                        context,
+                        RacepadMotion.stateDuration,
+                      ),
+                      curve: RacepadMotion.easeOut,
+                      child: TweenAnimationBuilder<Color?>(
+                        tween: ColorTween(
+                          end: locked ? racepadPurple : racepadMuted,
+                        ),
+                        duration: RacepadMotion.pickDuration(
+                          context,
+                          RacepadMotion.stateDuration,
+                          const Duration(milliseconds: 90),
+                        ),
+                        builder: (_, color, _) => RacepadGlyph(
+                          RacepadIcon.lock,
+                          size: 24,
+                          color: color ?? racepadMuted,
+                        ),
+                      ),
                     ),
                   ),
                 ),

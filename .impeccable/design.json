@@ -1,0 +1,594 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T10:32:58Z",
+  "title": "Design System: Racepad",
+  "extensions": {
+    "colorMeta": {
+      "vermilion-accent": {
+        "role": "primary",
+        "displayName": "International Vermilion",
+        "canonical": "#B83A08",
+        "tonalRamp": [
+          "oklch(15% 0.0714 37.6)",
+          "oklch(26% 0.0986 37.6)",
+          "oklch(38% 0.1282 37.6)",
+          "oklch(50% 0.1578 37.6)",
+          "oklch(62% 0.1528 37.6)",
+          "oklch(74% 0.1232 37.6)",
+          "oklch(85% 0.0961 37.6)",
+          "oklch(95% 0.0714 37.6)"
+        ]
+      },
+      "vermilion-edge": {
+        "role": "primary",
+        "displayName": "Vermilion Edge",
+        "canonical": "#862804",
+        "tonalRamp": [
+          "oklch(15% 0.0565 37.7)",
+          "oklch(26% 0.078 37.7)",
+          "oklch(38% 0.1014 37.7)",
+          "oklch(50% 0.1248 37.7)",
+          "oklch(62% 0.1209 37.7)",
+          "oklch(74% 0.0975 37.7)",
+          "oklch(85% 0.076 37.7)",
+          "oklch(95% 0.0565 37.7)"
+        ]
+      },
+      "vermilion-focus": {
+        "role": "primary",
+        "displayName": "Vermilion Focus",
+        "canonical": "#EA580C",
+        "tonalRamp": [
+          "oklch(15% 0.0816 41.1)",
+          "oklch(26% 0.1126 41.1)",
+          "oklch(38% 0.1464 41.1)",
+          "oklch(50% 0.1802 41.1)",
+          "oklch(62% 0.1746 41.1)",
+          "oklch(74% 0.1408 41.1)",
+          "oklch(85% 0.1098 41.1)",
+          "oklch(95% 0.0816 41.1)"
+        ]
+      },
+      "telemetry-orange": {
+        "role": "secondary",
+        "displayName": "Telemetry Orange",
+        "canonical": "#F97316",
+        "tonalRamp": [
+          "oklch(15% 0.0784 47.6)",
+          "oklch(26% 0.1082 47.6)",
+          "oklch(38% 0.1407 47.6)",
+          "oklch(50% 0.1732 47.6)",
+          "oklch(62% 0.1678 47.6)",
+          "oklch(74% 0.1353 47.6)",
+          "oklch(85% 0.1055 47.6)",
+          "oklch(95% 0.0784 47.6)"
+        ]
+      },
+      "signal-green": {
+        "role": "secondary",
+        "displayName": "Signal Green",
+        "canonical": "#136B33",
+        "tonalRamp": [
+          "oklch(15% 0.0499 150.2)",
+          "oklch(26% 0.0688 150.2)",
+          "oklch(38% 0.0895 150.2)",
+          "oklch(50% 0.1101 150.2)",
+          "oklch(62% 0.1067 150.2)",
+          "oklch(74% 0.086 150.2)",
+          "oklch(85% 0.0671 150.2)",
+          "oklch(95% 0.0499 150.2)"
+        ]
+      },
+      "signal-green-live": {
+        "role": "secondary",
+        "displayName": "Signal Green Live",
+        "canonical": "#22C55E",
+        "tonalRamp": [
+          "oklch(15% 0.0806 149.6)",
+          "oklch(26% 0.1113 149.6)",
+          "oklch(38% 0.1447 149.6)",
+          "oklch(50% 0.1781 149.6)",
+          "oklch(62% 0.1725 149.6)",
+          "oklch(74% 0.1391 149.6)",
+          "oklch(85% 0.1085 149.6)",
+          "oklch(95% 0.0806 149.6)"
+        ]
+      },
+      "signal-amber": {
+        "role": "secondary",
+        "displayName": "Signal Amber",
+        "canonical": "#B45309",
+        "tonalRamp": [
+          "oklch(15% 0.0611 49.0)",
+          "oklch(26% 0.0843 49.0)",
+          "oklch(38% 0.1096 49.0)",
+          "oklch(50% 0.135 49.0)",
+          "oklch(62% 0.1307 49.0)",
+          "oklch(74% 0.1054 49.0)",
+          "oklch(85% 0.0822 49.0)",
+          "oklch(95% 0.0611 49.0)"
+        ]
+      },
+      "signal-red": {
+        "role": "secondary",
+        "displayName": "Signal Red",
+        "canonical": "#A61818",
+        "tonalRamp": [
+          "oklch(15% 0.0738 27.5)",
+          "oklch(26% 0.1019 27.5)",
+          "oklch(38% 0.1325 27.5)",
+          "oklch(50% 0.163 27.5)",
+          "oklch(62% 0.1579 27.5)",
+          "oklch(74% 0.1274 27.5)",
+          "oklch(85% 0.0993 27.5)",
+          "oklch(95% 0.0738 27.5)"
+        ]
+      },
+      "putty-canvas": {
+        "role": "neutral",
+        "displayName": "Putty Canvas",
+        "canonical": "#EAE8E1",
+        "tonalRamp": [
+          "oklch(15% 0.004 93.6)",
+          "oklch(26% 0.0056 93.6)",
+          "oklch(38% 0.0072 93.6)",
+          "oklch(50% 0.0089 93.6)",
+          "oklch(62% 0.0086 93.6)",
+          "oklch(74% 0.007 93.6)",
+          "oklch(85% 0.0054 93.6)",
+          "oklch(95% 0.004 93.6)"
+        ]
+      },
+      "putty-rail": {
+        "role": "neutral",
+        "displayName": "Putty Rail",
+        "canonical": "#DFDDD4",
+        "tonalRamp": [
+          "oklch(15% 0.0052 96.4)",
+          "oklch(26% 0.0071 96.4)",
+          "oklch(38% 0.0093 96.4)",
+          "oklch(50% 0.0114 96.4)",
+          "oklch(62% 0.0111 96.4)",
+          "oklch(74% 0.0089 96.4)",
+          "oklch(85% 0.007 96.4)",
+          "oklch(95% 0.0052 96.4)"
+        ]
+      },
+      "putty-sidebar": {
+        "role": "neutral",
+        "displayName": "Putty Sidebar",
+        "canonical": "#E3E1D9",
+        "tonalRamp": [
+          "oklch(15% 0.0046 95.2)",
+          "oklch(26% 0.0064 95.2)",
+          "oklch(38% 0.0083 95.2)",
+          "oklch(50% 0.0102 95.2)",
+          "oklch(62% 0.0099 95.2)",
+          "oklch(74% 0.0079 95.2)",
+          "oklch(85% 0.0062 95.2)",
+          "oklch(95% 0.0046 95.2)"
+        ]
+      },
+      "putty-inset": {
+        "role": "neutral",
+        "displayName": "Putty Inset & Keycap Face",
+        "canonical": "#F5F4EE",
+        "tonalRamp": [
+          "oklch(15% 0.0034 98.9)",
+          "oklch(26% 0.0046 98.9)",
+          "oklch(38% 0.006 98.9)",
+          "oklch(50% 0.0074 98.9)",
+          "oklch(62% 0.0072 98.9)",
+          "oklch(74% 0.0058 98.9)",
+          "oklch(85% 0.0045 98.9)",
+          "oklch(95% 0.0034 98.9)"
+        ]
+      },
+      "putty-rule": {
+        "role": "neutral",
+        "displayName": "Putty Construction Rule",
+        "canonical": "#C2BFB4",
+        "tonalRamp": [
+          "oklch(15% 0.0065 94.2)",
+          "oklch(26% 0.009 94.2)",
+          "oklch(38% 0.0117 94.2)",
+          "oklch(50% 0.0144 94.2)",
+          "oklch(62% 0.014 94.2)",
+          "oklch(74% 0.0113 94.2)",
+          "oklch(85% 0.0088 94.2)",
+          "oklch(95% 0.0065 94.2)"
+        ]
+      },
+      "putty-rule-strong": {
+        "role": "neutral",
+        "displayName": "Putty Strong Border",
+        "canonical": "#A7A397",
+        "tonalRamp": [
+          "oklch(15% 0.0074 91.6)",
+          "oklch(26% 0.0102 91.6)",
+          "oklch(38% 0.0133 91.6)",
+          "oklch(50% 0.0164 91.6)",
+          "oklch(62% 0.0159 91.6)",
+          "oklch(74% 0.0128 91.6)",
+          "oklch(85% 0.01 91.6)",
+          "oklch(95% 0.0074 91.6)"
+        ]
+      },
+      "putty-lip": {
+        "role": "neutral",
+        "displayName": "Putty Keycap Lip",
+        "canonical": "#B5B1A3",
+        "tonalRamp": [
+          "oklch(15% 0.0084 93.7)",
+          "oklch(26% 0.0116 93.7)",
+          "oklch(38% 0.0151 93.7)",
+          "oklch(50% 0.0186 93.7)",
+          "oklch(62% 0.018 93.7)",
+          "oklch(74% 0.0145 93.7)",
+          "oklch(85% 0.0113 93.7)",
+          "oklch(95% 0.0084 93.7)"
+        ]
+      },
+      "putty-ink": {
+        "role": "neutral",
+        "displayName": "Putty Primary Ink",
+        "canonical": "#181A1D",
+        "tonalRamp": [
+          "oklch(15% 0.0028 258.4)",
+          "oklch(26% 0.0038 258.4)",
+          "oklch(38% 0.005 258.4)",
+          "oklch(50% 0.0062 258.4)",
+          "oklch(62% 0.006 258.4)",
+          "oklch(74% 0.0048 258.4)",
+          "oklch(85% 0.0037 258.4)",
+          "oklch(95% 0.0028 258.4)"
+        ]
+      },
+      "putty-muted": {
+        "role": "neutral",
+        "displayName": "Putty Muted Ink",
+        "canonical": "#4F4D47",
+        "tonalRamp": [
+          "oklch(15% 0.0042 91.6)",
+          "oklch(26% 0.0058 91.6)",
+          "oklch(38% 0.0076 91.6)",
+          "oklch(50% 0.0094 91.6)",
+          "oklch(62% 0.0091 91.6)",
+          "oklch(74% 0.0073 91.6)",
+          "oklch(85% 0.0057 91.6)",
+          "oklch(95% 0.0042 91.6)"
+        ]
+      },
+      "slate-well": {
+        "role": "neutral",
+        "displayName": "Anodized Slate Well",
+        "canonical": "#141619",
+        "tonalRamp": [
+          "oklch(15% 0.0028 258.4)",
+          "oklch(26% 0.0039 258.4)",
+          "oklch(38% 0.0051 258.4)",
+          "oklch(50% 0.0063 258.4)",
+          "oklch(62% 0.0061 258.4)",
+          "oklch(74% 0.0049 258.4)",
+          "oklch(85% 0.0038 258.4)",
+          "oklch(95% 0.0028 258.4)"
+        ]
+      },
+      "slate-well-border": {
+        "role": "neutral",
+        "displayName": "Slate Well Perimeter",
+        "canonical": "#2B313B",
+        "tonalRamp": [
+          "oklch(15% 0.0083 260.6)",
+          "oklch(26% 0.0115 260.6)",
+          "oklch(38% 0.015 260.6)",
+          "oklch(50% 0.0184 260.6)",
+          "oklch(62% 0.0178 260.6)",
+          "oklch(74% 0.0144 260.6)",
+          "oklch(85% 0.0112 260.6)",
+          "oklch(95% 0.0083 260.6)"
+        ]
+      },
+      "slate-well-rule": {
+        "role": "neutral",
+        "displayName": "Slate Internal Hairline",
+        "canonical": "#2D3440",
+        "tonalRamp": [
+          "oklch(15% 0.0099 261.2)",
+          "oklch(26% 0.0136 261.2)",
+          "oklch(38% 0.0177 261.2)",
+          "oklch(50% 0.0218 261.2)",
+          "oklch(62% 0.0211 261.2)",
+          "oklch(74% 0.017 261.2)",
+          "oklch(85% 0.0133 261.2)",
+          "oklch(95% 0.0099 261.2)"
+        ]
+      },
+      "slate-well-ink": {
+        "role": "neutral",
+        "displayName": "Slate Instrument Ink",
+        "canonical": "#E8ECF2",
+        "tonalRamp": [
+          "oklch(15% 0.0038 258.3)",
+          "oklch(26% 0.0053 258.3)",
+          "oklch(38% 0.0069 258.3)",
+          "oklch(50% 0.0085 258.3)",
+          "oklch(62% 0.0082 258.3)",
+          "oklch(74% 0.0066 258.3)",
+          "oklch(85% 0.0052 258.3)",
+          "oklch(95% 0.0038 258.3)"
+        ]
+      },
+      "slate-well-muted": {
+        "role": "neutral",
+        "displayName": "Slate Instrument Muted",
+        "canonical": "#9BA5B4",
+        "tonalRamp": [
+          "oklch(15% 0.0103 258.4)",
+          "oklch(26% 0.0143 258.4)",
+          "oklch(38% 0.0185 258.4)",
+          "oklch(50% 0.0228 258.4)",
+          "oklch(62% 0.0221 258.4)",
+          "oklch(74% 0.0178 258.4)",
+          "oklch(85% 0.0139 258.4)",
+          "oklch(95% 0.0103 258.4)"
+        ]
+      },
+      "qr-paper": {
+        "role": "neutral",
+        "displayName": "QR Optical Paper",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "oklch(15% 0.0 0)",
+          "oklch(26% 0.0 0)",
+          "oklch(38% 0.0 0)",
+          "oklch(50% 0.0 0)",
+          "oklch(62% 0.0 0)",
+          "oklch(74% 0.0 0)",
+          "oklch(85% 0.0 0)",
+          "oklch(95% 0.0 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display Readout",
+        "purpose": "Steering digital percentage inside the slate test well (.steer-deg)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Top rail brand wordmark (.brand-name, 21px desktop / 18px mobile)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Dynamic stage status title (.stage-title, 18px desktop / 16px mobile) and modal dialog headings (.modal-title, 15px)."
+      },
+      "body": {
+        "displayName": "Body & Ledger",
+        "purpose": "USB step rows, shortcut inputs, driver ledger labels, and status alerts."
+      },
+      "label": {
+        "displayName": "Section Label",
+        "purpose": "Uppercase sidebar section labels for pairing and drivers (.sec-lbl)."
+      },
+      "keycap": {
+        "displayName": "Keycap & Control",
+        "purpose": "Physical switch caps, modal triggers, and preset toggles (.keycap)."
+      },
+      "mono-telemetry": {
+        "displayName": "Mono Telemetry",
+        "purpose": "Tabular numeric host chips, telemetry strip, IP selectors, and hex bitmasks."
+      }
+    },
+    "shadows": [
+      {
+        "name": "flat-surface",
+        "value": "none",
+        "purpose": "Header rail, sidebar, QR well, address plate, telemetry strip, and recessed slate bay sit flat with 1px rules and tonal contrast."
+      },
+      {
+        "name": "keycap-rest",
+        "value": "0 2px 0 var(--cap-lip)",
+        "purpose": "Unpressed tactile mechanical keycap bottom contact ledge (#B5B1A3)."
+      },
+      {
+        "name": "keycap-checked",
+        "value": "0 1px 0 var(--accent-edge)",
+        "purpose": "Engaged vermilion driver/preset/confirm keycap shifted 1px downward (#862804 edge)."
+      },
+      {
+        "name": "keycap-demo-active",
+        "value": "0 1px 0 #0B4621",
+        "purpose": "Engaged Signal Green Demo Active keycap shifted 1px downward."
+      },
+      {
+        "name": "keycap-pressed",
+        "value": "0 0 0 var(--cap-lip)",
+        "purpose": "Momentary :active depression at translateY(2px) seated flush against the desk."
+      },
+      {
+        "name": "modal-card",
+        "value": "0 2px 0 var(--cap-lip), 0 18px 40px rgba(0, 0, 0, 0.28)",
+        "purpose": "Centered hardware modal popup elevation floating above dimmed blurred #modalBackdrop."
+      },
+      {
+        "name": "focus-ring",
+        "value": "2px solid var(--accent-bright)",
+        "purpose": "Keyboard :focus-visible outline with 2px offset (#EA580C)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "CSS state transitions (100ms-200ms) across keycaps, LEDs, well border, capsules, and URI row."
+      },
+      {
+        "name": "gsap-modal-enter",
+        "value": "0.18s power2.out (backdrop) + 0.24s power3.out (card)",
+        "purpose": "Opens centered modal popup with backdrop fade (opacity 0->1) and card lift/settle (y: 12, scale: 0.95 -> 0, 1)."
+      },
+      {
+        "name": "gsap-modal-exit",
+        "value": "0.15s power2.in (card) + 0.16s power2.in (backdrop)",
+        "purpose": "Closes centered modal popup smoothly (y: 6, scale: 0.96 -> opacity 0) and restores trigger focus."
+      },
+      {
+        "name": "gsap-telemetry-quick",
+        "value": "0.06s-0.075s power2.out (quickTo)",
+        "purpose": "60fps interpolation for pedal scaleY (0.065s), steering arm rotation (0.075s), and analog sticks (0.06s)."
+      },
+      {
+        "name": "gsap-shift-kick",
+        "value": "0.2s power3.out + 0.18s back.out(1.7)",
+        "purpose": "Vertical gear shift tick on #hudGear paired with tactile spring pop on #gearCaps, #demoBtn, radio keycaps, and #copyUriState."
+      },
+      {
+        "name": "gsap-stage-stagger",
+        "value": "0.2s power2.out (stagger 0.01)",
+        "purpose": "Settles phoneStage controller elements cleanly when switching Racepad and Gamepad layouts."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "1ms CSS / GSAP matchMedia skip",
+        "purpose": "Honors prefers-reduced-motion: reduce with 1ms CSS transitions, opacity-only modal fades (0.16s/0.12s), and bypassed quickTo/spring tweens."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile-collapse",
+        "value": "980px"
+      },
+      {
+        "name": "stage-max-width",
+        "value": "920px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Keycap Default Button",
+      "kind": "button",
+      "refersTo": "keycap-default",
+      "description": "Unselected tactile desk switch with 2px contact ledge and 2px press travel.",
+      "html": "<button type=\"button\" class=\"ds-keycap\">Pedals</button>",
+      "css": ".ds-keycap { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 15px; border-radius: 7px; background: var(--cap-bg, #F5F4EE); color: var(--cap-ink, #181A1D); border: 1px solid var(--rule-strong, #A7A397); box-shadow: 0 2px 0 var(--cap-lip, #B5B1A3); font: 700 12.5px/1 'Archivo', system-ui, sans-serif; letter-spacing: 0.01em; cursor: pointer; transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 110ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-keycap:hover { border-color: var(--ink, #181A1D); } .ds-keycap:active { transform: translateY(2px); box-shadow: 0 0 0 var(--cap-lip, #B5B1A3); } .ds-keycap:focus-visible { outline: 2px solid var(--accent-bright, #EA580C); outline-offset: 2px; }"
+    },
+    {
+      "name": "Keycap Active Button",
+      "kind": "button",
+      "refersTo": "keycap-active",
+      "description": "Engaged International Vermilion hardware switch in depressed 1px state.",
+      "html": "<button type=\"button\" class=\"ds-keycap-on\" aria-pressed=\"true\">Xbox 360</button>",
+      "css": ".ds-keycap-on { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 15px; border-radius: 7px; background: var(--accent, #B83A08); color: #FFFFFF; border: 1px solid var(--accent-edge, #862804); transform: translateY(1px); box-shadow: 0 1px 0 var(--accent-edge, #862804); font: 700 12.5px/1 'Archivo', system-ui, sans-serif; letter-spacing: 0.01em; cursor: pointer; transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 110ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-keycap-on:hover { background: #A23206; } .ds-keycap-on:active { transform: translateY(2px); box-shadow: 0 0 0 var(--accent-edge, #862804); } .ds-keycap-on:focus-visible { outline: 2px solid var(--accent-bright, #EA580C); outline-offset: 2px; }"
+    },
+    {
+      "name": "Keycap Demo Active Button",
+      "kind": "button",
+      "refersTo": "keycap-demo",
+      "description": "Engaged Signal Green toggle indicating live synthesized telemetry preview.",
+      "html": "<button type=\"button\" class=\"ds-keycap-demo\" aria-pressed=\"true\">Demo Active</button>",
+      "css": ".ds-keycap-demo { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 15px; border-radius: 7px; background: var(--green, #136B33); color: #FFFFFF; border: 1px solid #0F5A2B; transform: translateY(1px); box-shadow: 0 1px 0 #0B4621; font: 700 12.5px/1 'Archivo', system-ui, sans-serif; letter-spacing: 0.01em; cursor: pointer; transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 110ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-keycap-demo:hover { background: #105B2B; } .ds-keycap-demo:active { transform: translateY(2px); box-shadow: 0 0 0 #0B4621; } .ds-keycap-demo:focus-visible { outline: 2px solid var(--accent-bright, #EA580C); outline-offset: 2px; }"
+    },
+    {
+      "name": "Telemetry Status Strip",
+      "kind": "chip",
+      "refersTo": "telem-strip",
+      "description": "Tabular mono instrument strip displaying mode frequency, active gear, RPM, and hex button mask.",
+      "html": "<div class=\"ds-telem-strip\"><span>RACEPAD \u00b7 90 HZ</span><span class=\"ds-telem-sep\">|</span><span>GEAR <span class=\"ds-gear-val\">3</span></span><span class=\"ds-telem-sep\">|</span><span>7600 RPM</span><span class=\"ds-telem-sep\">|</span><span>0x00000002</span></div>",
+      "css": ".ds-telem-strip { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 34px; padding: 4px 12px; border-radius: 6px; background: var(--inset, #F5F4EE); border: 1px solid var(--rule, #C2BFB4); font: 700 12px/1 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; color: var(--ink, #181A1D); } .ds-telem-sep { color: var(--rule-strong, #A7A397); } .ds-gear-val { color: var(--telem-accent, #B83A08); font-size: 15px; display: inline-block; min-width: 14px; text-align: center; }"
+    },
+    {
+      "name": "Pairing Address Plate",
+      "kind": "input",
+      "refersTo": "addr-plate",
+      "description": "Dark anodized adapter selector paired with a one-click racepad:// URI copy trigger.",
+      "html": "<div class=\"ds-addr-plate\"><select class=\"ds-ip-select\" aria-label=\"PC network IP address\"><option>192.168.50.23</option></select><button type=\"button\" class=\"ds-uri-row\"><span class=\"ds-uri-txt\">racepad://192.168.50.23:5555</span><span class=\"ds-copy-tag\">Copy</span></button></div>",
+      "css": ".ds-addr-plate { background: var(--well-bg, #141619); border: 1px solid var(--well-border, #2B313B); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 9px; max-width: 312px; } .ds-ip-select { width: 100%; height: 34px; padding: 0 10px; border-radius: 5px; background: #1D222B; color: #E8ECF2; border: 1px solid #353D4B; font: 600 12px/1 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; cursor: pointer; } .ds-ip-select:focus-visible { outline: 2px solid var(--accent-bright, #EA580C); outline-offset: 2px; } .ds-uri-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #0D1014; border: 1px solid #2B323D; border-radius: 5px; padding: 8px 10px; color: #E8ECF2; font: 600 11.5px/1.2 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; cursor: pointer; text-align: left; transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-uri-row:hover { border-color: var(--accent-bright, #EA580C); } .ds-uri-row:active { transform: translateY(1px); } .ds-uri-row:focus-visible { outline: 2px solid var(--accent-bright, #EA580C); outline-offset: 2px; } .ds-uri-txt { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-copy-tag { flex-shrink: 0; white-space: nowrap; font: 700 10.5px/1 'Archivo', system-ui, sans-serif; letter-spacing: 0.06em; color: #FFFFFF; background: var(--accent, #B83A08); padding: 4px 8px; border-radius: 4px; text-transform: uppercase; }"
+    },
+    {
+      "name": "Deck Header Rail",
+      "kind": "nav",
+      "refersTo": "deck-bar",
+      "description": "Edge-to-edge top workstation bar uniting brand emblem, host LED chip, driver keycaps, and modal triggers.",
+      "html": "<header class=\"ds-deck-bar\"><div class=\"ds-brand-unit\"><div class=\"ds-brand-badge\" aria-hidden=\"true\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"2.2\" fill=\"currentColor\"/><line x1=\"12\" y1=\"3\" x2=\"12\" y2=\"9\"/><line x1=\"4.4\" y1=\"16.4\" x2=\"9.8\" y2=\"13.2\"/><line x1=\"19.6\" y1=\"16.4\" x2=\"14.2\" y2=\"13.2\"/></svg></div><span class=\"ds-brand-name\">Racepad</span><div class=\"ds-host-chip\"><span class=\"ds-hw-led\"></span><span>PC Companion \u00b7 UDP :5555</span></div></div></header>",
+      "css": ".ds-deck-bar { background: var(--bar, #DFDDD4); border-bottom: 1px solid var(--rule, #C2BFB4); padding: 12px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; color: var(--ink, #181A1D); font-family: 'Archivo', system-ui, sans-serif; } .ds-brand-unit { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .ds-brand-badge { width: 32px; height: 32px; border-radius: 7px; background: var(--well-bg, #141619); border: 1px solid var(--well-border, #2B313B); color: #F5F4EE; display: inline-flex; align-items: center; justify-content: center; } .ds-brand-name { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; } .ds-host-chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 6px; background: var(--inset, #F5F4EE); border: 1px solid var(--rule, #C2BFB4); font: 600 11.5px/1 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; color: var(--muted, #4F4D47); } .ds-hw-led { width: 8px; height: 8px; border-radius: 50%; background: var(--green-glow, #22C55E); border: 1px solid var(--green, #136B33); }"
+    },
+    {
+      "name": "Recessed Slate Test Well",
+      "kind": "card",
+      "refersTo": "slate-bay",
+      "description": "Permanently dark anodized instrument bay that highlights green while live UDP telemetry streams.",
+      "html": "<div class=\"ds-slate-bay ds-live\"><div class=\"ds-steer-box\"><svg width=\"144\" height=\"94\" viewBox=\"0 0 166 108\"><path d=\"M 21 86 A 64 64 0 1 1 145 86\" fill=\"none\" stroke=\"#2D3440\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M 83 15 A 64 64 0 0 1 124 30\" fill=\"none\" stroke=\"#F97316\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"124\" cy=\"30\" r=\"5.5\" fill=\"#F97316\"/></svg><div class=\"ds-steer-deg\">22%</div><div class=\"ds-rp-badge\">RACEPAD</div></div></div>",
+      "css": ".ds-slate-bay { position: relative; min-height: 220px; border-radius: 12px; background: var(--well-bg, #141619); border: 1px solid var(--well-border, #2B313B); display: flex; align-items: center; justify-content: center; padding: 14px 18px; overflow: hidden; transition: border-color 200ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-slate-bay.ds-live { border-color: var(--green, #136B33); } .ds-steer-box { display: flex; flex-direction: column; align-items: center; } .ds-steer-deg { font: 700 30px/1 'JetBrains Mono', ui-monospace, monospace; color: #F4F6F9; font-variant-numeric: tabular-nums; margin-top: -36px; margin-bottom: 10px; } .ds-rp-badge { font: 700 9px/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 0.14em; color: #D4DBE5; padding: 4px 12px; border-radius: 4px; border: 1px solid #2D3440; background: #171B22; }"
+    },
+    {
+      "name": "Telemetry Pedal Gauge",
+      "kind": "custom",
+      "refersTo": "pedal-pill",
+      "description": "Vertical 72x152px channel-coded pedal pillar with bottom-up scaleY gradient fill.",
+      "html": "<div class=\"ds-pedal-pill ds-active\"><div class=\"ds-pedal-fill\"></div><span class=\"ds-pedal-lbl\">SPEED</span><span class=\"ds-pedal-num\">90</span></div>",
+      "css": ".ds-pedal-pill { width: 72px; height: 152px; border-radius: 10px; border: 1px solid #2D3440; background: #111419; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding-top: 11px; transition: border-color 140ms cubic-bezier(0.22, 1, 0.36, 1), transform 110ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-pedal-pill.ds-active { border-color: #22C55E; transform: scale(0.975); } .ds-pedal-lbl { font: 700 9.5px/1 'Archivo', system-ui, sans-serif; letter-spacing: 0.06em; z-index: 2; color: #DCFCE7; } .ds-pedal-num { font: 700 18px/1 'JetBrains Mono', ui-monospace, monospace; color: #F4F6F9; margin-top: 5px; z-index: 2; font-variant-numeric: tabular-nums; } .ds-pedal-fill { position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, #22C55E88, #22C55E1F); transform-origin: 50% 100%; transform: scaleY(0.90); }"
+    },
+    {
+      "name": "Hardware Modal Dialog",
+      "kind": "custom",
+      "refersTo": "modal-card",
+      "description": "Centered Putty dialog hosting USB Tethering, XInput Pedals, or ACC Shortcuts above blurred dark scrim.",
+      "html": "<div class=\"ds-modal-backdrop\"><section class=\"ds-modal-card\" role=\"dialog\" aria-modal=\"true\"><div class=\"ds-modal-head\"><h2 class=\"ds-modal-title\">USB Tethering</h2><button type=\"button\" class=\"ds-close-btn\">Close</button></div><ol class=\"ds-usb-steps\"><li><span class=\"ds-usb-num\">1</span><span>Connect Android phone via USB cable.</span></li></ol></section></div>",
+      "css": ".ds-modal-backdrop { display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(16, 18, 22, 0.56); backdrop-filter: blur(4px); border-radius: 10px; } .ds-modal-card { width: 100%; max-width: 460px; background: var(--inset, #F5F4EE); border: 1px solid var(--rule-strong, #A7A397); border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 0 var(--cap-lip, #B5B1A3), 0 18px 40px rgba(0, 0, 0, 0.28); color: var(--ink, #181A1D); font-family: 'Archivo', system-ui, sans-serif; } .ds-modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--rule, #C2BFB4); } .ds-modal-title { font: 800 15px/1.1 'Archivo', system-ui, sans-serif; letter-spacing: -0.01em; margin: 0; } .ds-close-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 0 11px; border-radius: 7px; background: var(--cap-bg, #F5F4EE); color: var(--cap-ink, #181A1D); border: 1px solid var(--rule-strong, #A7A397); box-shadow: 0 2px 0 var(--cap-lip, #B5B1A3); font: 700 11.5px/1 'Archivo', system-ui, sans-serif; cursor: pointer; } .ds-close-btn:hover { border-color: var(--ink, #181A1D); } .ds-close-btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--cap-lip, #B5B1A3); } .ds-close-btn:focus-visible { outline: 2px solid var(--accent-bright, #EA580C); outline-offset: 2px; } .ds-usb-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; } .ds-usb-steps li { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 7px; background: var(--bg, #EAE8E1); border: 1px solid var(--rule, #C2BFB4); font: 600 12.5px/1.3 'Archivo', system-ui, sans-serif; } .ds-usb-num { width: 20px; height: 20px; border-radius: 4px; background: var(--well-bg, #141619); color: #FFFFFF; font: 700 11px/20px 'JetBrains Mono', ui-monospace, monospace; text-align: center; flex-shrink: 0; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Putty Desk Atelier",
+    "overview": "Racepad treats PC controller pairing and live telemetry verification like a single-finish Braun desk instrument resting beside the monitor. Instead of floating cards, multi-theme switches, or explanatory helper essays, an exposed architectural grid locks warm Daylight Putty housing (`#EAE8E1` / `#DFDDD4` / `#E3E1D9`) around one permanently dark, recessed Anodized Slate telemetry bay (`#141619`).\n\nThis system explicitly rejects Gyropad chrome, nested stage cards, dark-neon SaaS dashboards, inline tuning sliders or drawers, synthetic CSS inset bevels, and decorative prose. Every primary bench surface sits flat against `1px` construction rules, physical mechanical keycaps depress across fixed pixel ledges, International Vermilion marks active physical state, and secondary configuration (`USB Tethering`, `XInput Pedals`, `ACC Shortcuts`) opens inside centered GSAP-animated hardware modals over `#modalBackdrop`.",
+    "keyCharacteristics": [
+      "Locked single-palette Daylight Putty (`#EAE8E1` / `#DFDDD4` / `#E3E1D9`) bench frame anchored around a permanently dark Anodized Slate test bay (`#141619`).",
+      "Exposed `1px` construction rules partition the edge-to-edge header rail, left pairing sidebar, and right telemetry stage with zero nested cards or footer rails.",
+      "Mechanical keycap ledges supply tactile click travel (`translateY(2px)` on press) while centered hardware modals (`USB Tethering`, `XInput Pedals`, `ACC Shortcuts`) animate over a blurred dark `#modalBackdrop`.",
+      "Self-hosted `Archivo` headings and tabular `JetBrains Mono` readouts prevent numeric jitter during 90 Hz telemetry streaming, with zero AI-slop helper essays.",
+      "Saturated International Vermilion and Signal Green appear strictly on active hardware switches, live LEDs, and real-time controller telemetry."
+    ],
+    "rules": [
+      {
+        "name": "The Action-Only Saturation Rule",
+        "body": "Never paint decorative panels, headings, or inactive backgrounds in vermilion or telemetry accents; keep chromatic pigment restricted to engaged switches, status LEDs, and active controller telemetry.",
+        "section": "colors"
+      },
+      {
+        "name": "The Putty-and-Slate Contrast Rule",
+        "body": "Keep the entire outer workbench locked to light Daylight Putty (`#EAE8E1` / `#DFDDD4` / `#E3E1D9`, `color-scheme: light`) so the permanent Anodized Slate telemetry bay (`#141619`) and dark pairing address plate (`#141619`) carry immediate optical contrast without dual-theme switching.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Telemetry Rule",
+        "body": "Every numeric indicator that updates during UDP polling (`host-chip`, `telem-strip`, `pedal-num`, `steer-deg`, `btnMask`, `drv-state`) must set `font-variant-numeric: tabular-nums` in `JetBrains Mono` so digits never shift horizontally at 90 Hz.",
+        "section": "typography"
+      },
+      {
+        "name": "The Single-Frame Bench Rule",
+        "body": "Keep primary pairing (QR + IP + driver state) and live input verification side-by-side inside the two-row desktop viewport without scrolling, tucking USB pairing steps, `XInput Pedals`, and `ACC Shortcuts` into centered GSAP modal popups (`#modalBackdrop`).",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Bench, Elevated Modal Rule",
+        "body": "Keep all docked workbench panels flat (`box-shadow: none`) with `1px` rules and `0 2px 0` keycap ledges, reserving backdrop blur (`backdrop-filter: blur(4px)`) and ambient drop elevation (`0 18px 40px rgba(0, 0, 0, 0.28)`) strictly for centered `#modalBackdrop` / `.modal-card` dialogs.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep the workbench locked to Daylight Putty (`#EAE8E1` / `#DFDDD4` / `#E3E1D9`) with `color-scheme: light` around the permanently dark Anodized Slate test bay (`#141619`).",
+      "**Do** restrict International Vermilion (`#B83A08`) strictly to active keycaps, `Copy` tags, active well controls, and live `#hudGear` telemetry.",
+      "**Do** keep docked workbench panels flat (`box-shadow: none`) with `1px` construction rules (`#C2BFB4`) and `0 2px 0` bottom ledges on tactile keycaps.",
+      "**Do** house secondary configuration (`USB Tethering`, `XInput Pedals`, `ACC Shortcuts`) in centered GSAP-animated `.modal-card` dialogs over `#modalBackdrop`, restoring trigger focus on close.",
+      "**Do** serve self-hosted `Archivo` and `JetBrains Mono` (`tabular-nums`) and drive continuous steering/pedal motion through `gsap.quickTo` with `prefers-reduced-motion` parity."
+    ],
+    "donts": [
+      "**Don't** reintroduce a dark/light theme switcher (`#themeBtn` / Studio Graphite shell), inline tuning sliders (`Gamma`/`Deadzone`/`Smoothing`), a Response Curve drawer, or a footer rail (`deck-foot`).",
+      "**Don't** write explanatory helper essays, marketing blurbs, or redundant instructional paragraphs anywhere in the sidebar or modals.",
+      "**Don't** introduce Gyropad chrome, purple accents, nested stage cards, dark-neon gradients, or decorative card grids.",
+      "**Don't** place kickers or eyebrows above headings, invent unsequenced section numbers, or replace consistent inline SVGs with emoji or Unicode symbol glyphs.",
+      "**Don't** swap in system display fonts or omit `tabular-nums` on telemetry digits or UDP diagnostics."
+    ]
+  }
+}

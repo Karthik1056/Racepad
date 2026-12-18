@@ -273,10 +273,43 @@ def test_web_ui_endpoints() -> None:
     web = RacepadWebServer(srv, {"xinput": xinput}, web_port=0)
     bound_port = web.start()
     try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{bound_port}/") as resp:
+            html = resp.read().decode("utf-8")
+            assert resp.status == 200
+            assert "phoneStage" in html
+            assert "gsap@3.14.2" in html
+            assert "gsap.quickTo" in html
+            assert "openModal" in html
+            assert "/fonts/archivo-latin.woff2" in html
+            assert "fonts.googleapis.com" not in html
+            assert "threeCanvas" not in html
+            assert "three@0.186.0" not in html
+            assert "themeBtn" not in html
+            assert 'id="gamma"' not in html
+            assert 'id="deadzone"' not in html
+            assert 'id="smoothing"' not in html
+            assert "transition: all" not in html
+
+        with urllib.request.urlopen(f"http://127.0.0.1:{bound_port}/fonts/archivo-latin.woff2") as resp:
+            assert resp.status == 200
+            assert resp.headers.get("Content-Type") == "font/woff2"
+            assert len(resp.read()) > 1000
+
         with urllib.request.urlopen(f"http://127.0.0.1:{bound_port}/api/state") as resp:
             state = json.loads(resp.read().decode("utf-8"))
             assert state["udp_port"] == 5555
             assert "xinput" in state["drivers"]
+            assert "sim" in state
+
+        srv._sim.sample = lambda: (4, 7250.2, 7500)  # type: ignore[method-assign]
+        with urllib.request.urlopen(f"http://127.0.0.1:{bound_port}/api/state") as resp:
+            state = json.loads(resp.read().decode("utf-8"))
+            assert state["sim"] == {
+                "gear": 4,
+                "rpm": 7250,
+                "shift_rpm": 7500,
+                "shift_light": False,
+            }
 
         with urllib.request.urlopen(f"http://127.0.0.1:{bound_port}/api/qr?ip=192.168.1.10") as resp:
             qr_data = json.loads(resp.read().decode("utf-8"))

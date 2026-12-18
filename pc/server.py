@@ -208,6 +208,25 @@ class RacepadServer:
         with self._lock:
             return TelemetrySnapshot(**self._snapshot.__dict__)
 
+    def get_sim_telemetry(self) -> dict[str, int | bool] | None:
+        """Return optional live simulator gear/RPM telemetry if a sim is active."""
+        try:
+            sample = self._sim.sample()
+        except Exception:
+            return None
+        if not sample:
+            return None
+        gear, rpm, shift_rpm = sample
+        if not (-1 <= gear <= 15 and rpm >= 0):
+            return None
+        threshold = round(shift_rpm) if shift_rpm and shift_rpm > 0 else 0
+        return {
+            "gear": int(gear),
+            "rpm": int(round(rpm)),
+            "shift_rpm": int(threshold),
+            "shift_light": bool(threshold and rpm >= threshold),
+        }
+
     def process_datagram(self, data: bytes, addr: tuple[str, int]) -> bytes | None:
         """Process one incoming UDP datagram. Returns echo payload for pings/discovery, else None."""
         if data in (b"RT?", b"RT+"):
